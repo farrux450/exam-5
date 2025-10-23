@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Avtomobillar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <h1>Modellar</h1>
+
+  <!-- Model tugmalari -->
+  <div id="models">
+    <button onclick="filterCars('Chevrolet')">Chevrolet</button>
+    <button onclick="filterCars('Lamborghini')">Lamborghini</button>
+    <button onclick="filterCars('Ferrari')">Ferrari</button>
+    <button onclick="filterCars('Porsche')">Porsche</button>
+  </div>
+
+  <!-- Admin Panel tugmasi -->
+  <div style="margin-top: 30px;">
+    <button onclick="openAdminPanel()">Admin Panel</button>
+  </div>
+
+  <div id="model-section" style="display: none;">
+    <h2>Model turlari</h2>
+    <div id="car-list"></div>
+  </div>
+
+  <div id="car-details" style="display: none;">
+    <h2>Avtomobil tafsilotlari</h2>
+    <div id="car-info"></div>
+    <button onclick="showInterior()">Ichki makon</button>
+    <button onclick="showExterior()">Tashqi makon</button>
+    <div id="car-images"></div>
+  </div>
+
+  <!-- 🛠 Yangi Admin Panel -->
+  <div id="admin-panel"
+    style="display: none; padding: 20px; background: #fff; border: 2px solid #333; position: fixed; top: 10%; left: 10%; width: 80%; height: 80%; overflow-y: auto; box-shadow: 0 0 15px rgba(0,0,0,0.5); z-index: 999;">
+    <h2>🛠 Admin Panel</h2>
+    <button onclick="closeAdminPanel()" style="float:right;">Yopish</button>
+
+    <h3>Mavjud Mashinalar</h3>
+    <div id="admin-car-list"></div>
+
+    <hr>
+
+    <h3>Mashina Qoshish</h3>
+    <form id="add-car-form" enctype="multipart/form-data">
+      <input type="text" placeholder="Model (masalan: Chevrolet)" id="brand"><br><br>
+      <input type="text" placeholder="Mashina nomi" id="carName"><br><br>
+      <input type="text" placeholder="Narxi" id="carPrice"><br><br>
+
+      <label>Asosiy rasmni tanlang:</label><br>
+      <input type="file" id="carImageFile" accept="image/*"><br><br>
+
+      <label>Ichki makon rasmni tanlang:</label><br>
+      <input type="file" id="carInteriorFile" accept="image/*"><br><br>
+
+      <label>Tashqi makon rasmni tanlang:</label><br>
+      <input type="file" id="carExteriorFile" accept="image/*"><br><br>
+
+      <input type="text" placeholder="Tafsilotlar" id="carDetails"><br><br>
+      <button type="submit">Qoshish</button>
+    </form>
+  </div>
+
+  <script>
+    // Mashinalar bazasi
+    const cars = {
+      "Chevrolet": [
+        {
+          name: "Malibu",
+          price: "320 000 000 so'm",
+          image: "images/2.jpg",
+          interior: "images/3.jpg",
+          exterior: "images/2.jpg",
+          details: "2022 yil, 1.5 Turbo, Avtomat, 5 orindiq"
+        },
+        {
+          name: "Cobalt",
+          price: "150 000 000 so'm",
+          image: "images/4.jpg",
+          interior: "images/5.jpg",
+          exterior: "images/4.jpg",
+          details: "2021 yil, 1.6, Mexanik, 4 orindiq"
+        },
+        {
+          name: "Onix",
+          price: "200 000 000 so'm",
+          image: "images/1.jpg",
+          interior: "images/6.jpg",
+          exterior: "images/1.jpg",
+          details: "2024 yil, 1.6, Mexanik, 4 orindiq"
+        },
+        {
+          name: "Captiva",
+          price: "140 000 000 so'm",
+          image: "images/7.jpg",
+          interior: "images/8.jpg",
+          exterior: "images/7.jpg",
+          details: "2021 yil, 1.6, Mexanik, 4 orindiq"
+        }
+      ],
+      "Lamborghini": [
+        {
+          name: "Aventador",
+          price: "1 400 000 000 so'm",
+          image: "images/9.jpg",
+          interior: "images/10.jpg",
+          exterior: "images/9.jpg",
+          details: "2023 yil, V12, 4WD, 2 orindiq"
+        },
+        {
+          name: "Huracan",
+          price: "1 200 000 000 so'm",
+          image: "images/11.jpg",
+          interior: "images/12.jpg",
+          exterior: "images/11.jpg",
+          details: "2021 yil, V11, 3WD, 2 orindiq"
+        },
+        {
+          name: "Urus",
+          price: "2 400 000 000 so'm",
+          image: "images/13.jpg",
+          interior: "images/14.jpg",
+          exterior: "images/13.jpg",
+          details: "2022 yil, V12, 5WD, 4 orindiq"
+        },
+        {
+          name: "Gallarado",
+          price: "1 100 000 000 so'm",
+          image: "images/15.jpg",
+          interior: "images/16.jpg",
+          exterior: "images/15.jpg",
+          details: "2018 yil, V10, 3WD, 2 orindiq"
+        }
+      ],
+      "Ferrari": [
+        {
+          name: "Ferrari 488 GTB",
+          price: "1 300 000 000 so'm",
+          image: "images/17.jpg",
+          interior: "images/18.jpg",
+          exterior: "images/17.jpg",
+          details: "2019 yil, V8 Twin Turbo, 2 orindiq, 670 ot kuchi"
+        },
+        {
+          name: "Ferrari F8 Tributo",
+          price: "1 500 000 000 so'm",
+          image: "images/19.jpg",
+          interior: "images/20.jpg",
+          exterior: "images/19.jpg",
+          details: "2021 yil, V8 Twin Turbo, 710 ot kuchi, avtomatik"
+        },
+        {
+          name: "Ferrari Roma",
+          price: "1 200 000 000 so'm",
+          image: "images/21.jpg",
+          interior: "images/22.jpg",
+          exterior: "images/21.jpg",
+          details: "2022 yil, V8 Turbo, 612 ot kuchi, GT sport klass"
+        },
+        {
+          name: "Ferrari SF90 Stradale",
+          price: "2 100 000 000 so'm",
+          image: "images/23.jpg",
+          interior: "images/24.jpg",
+          exterior: "images/23.jpg",
+          details: "2023 yil, Plug-in Hybrid, V8 + elektro, 1000 ot kuchi"
+        }
+      ],
+      "Porsche": [
+        {
+          name: "Porsche 911 Carrera",
+          price: "1 400 000 000 so'm",
+          image: "images/25.jpg",
+          interior: "images/26.jpg",
+          exterior: "images/25.jpg",
+          details: "2022 yil, 3.0L Twin Turbo, 385 ot kuchi, 2+2 orindiq"
+        },
+        {
+          name: "Porsche Panamera",
+          price: "1 600 000 000 so'm",
+          image: "images/27.jpg",
+          interior: "images/28.jpg",
+          exterior: "images/27.jpg",
+          details: "2021 yil, 2.9L V6 Turbo, 4 orindiq, lux biznes klass"
+        },
+        {
+          name: "Porsche Cayenne",
+          price: "1 100 000 000 so'm",
+          image: "images/29.jpg",
+          interior: "images/30.jpg",
+          exterior: "images/29.jpg",
+          details: "2023 yil, SUV, 3.0L V6 Turbo, 5 orindiq, AWD"
+        },
+        {
+          name: "Porsche Taycan",
+          price: "1 800 000 000 so'm",
+          image: "images/31.jpg",
+          interior: "images/32.jpg",
+          exterior: "images/31.jpg",
+          details: "2023 yil, To‘liq elektr, 761 ot kuchi, 0-100km/h: 2.8s"
+        }
+      ]
+    };
+
+    let selectedCar = null;
+
+    function filterCars(brand) {
+      const listDiv = document.getElementById('car-list');
+      const modelSection = document.getElementById('model-section');
+      const carDetails = document.getElementById('car-details');
+
+      listDiv.innerHTML = "";
+      carDetails.style.display = "none";
+
+      if (!cars[brand] || cars[brand].length === 0) {
+        listDiv.innerHTML = `<p>Hozircha ${brand} uchun mashina mavjud emas.</p>`;
+      } else {
+        cars[brand].forEach((car, index) => {
+          const div = document.createElement('div');
+          div.className = "car";
+          div.innerHTML = `
+            <img src="${car.image}" alt="${car.name}" width="200">
+            <h3>${car.name}</h3>
+            <p>${car.price}</p>
+          `;
+          div.onclick = () => showDetails(brand, index);
+          listDiv.appendChild(div);
+        });
+      }
+
+      modelSection.style.display = "block";
+    }
+
+    function showDetails(brand, index) {
+      selectedCar = cars[brand][index];
+      document.getElementById('car-info').innerHTML = `
+        <h3>${selectedCar.name}</h3>
+        <p>${selectedCar.details}</p>
+        <p>Narxi: ${selectedCar.price}</p>
+      `;
+      document.getElementById('car-images').innerHTML = "";
+      document.getElementById('car-details').style.display = "block";
+    }
+
+    function showInterior() {
+      if (selectedCar) {
+        document.getElementById('car-images').innerHTML = `
+          <img src="${selectedCar.interior}" alt="Ichki makon" width="400">
+        `;
+      }
+    }
+
+    function showExterior() {
+      if (selectedCar) {
+        document.getElementById('car-images').innerHTML = `
+          <img src="${selectedCar.exterior}" alt="Tashqi makon" width="400">
+        `;
+      }
+    }
+
+    function openAdminPanel() {
+      document.getElementById('admin-panel').style.display = 'block';
+      loadAdminCarList();
+    }
+
+    function closeAdminPanel() {
+      document.getElementById('admin-panel').style.display = 'none';
+    }
+
+    function loadAdminCarList() {
+      const container = document.getElementById('admin-car-list');
+      container.innerHTML = "";
+
+      for (let brand in cars) {
+        if (cars[brand].length > 0) {
+          const brandBlock = document.createElement('div');
+          brandBlock.innerHTML = `<h4>${brand}</h4>`;
+          cars[brand].forEach(car => {
+            brandBlock.innerHTML += `
+              <div style="border:1px solid #ccc; padding:10px; margin-bottom:5px;">
+                <strong>${car.name}</strong> - ${car.price}
+              </div>
+            `;
+          });
+          container.appendChild(brandBlock);
+        }
+      }
+    }
+
+    // ✅ Mashina qo‘shish (rasm yuklash bilan)
+    document.getElementById("add-car-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const brand = document.getElementById("brand").value.trim();
+      const name = document.getElementById("carName").value.trim();
+      const price = document.getElementById("carPrice").value.trim();
+      const details = document.getElementById("carDetails").value.trim();
+
+      const imageFile = document.getElementById("carImageFile").files[0];
+      const interiorFile = document.getElementById("carInteriorFile").files[0];
+      const exteriorFile = document.getElementById("carExteriorFile").files[0];
+
+      if (!brand || !name || !price || !imageFile) {
+        alert("Iltimos, model, nom, narx va rasm fayllarini kiriting!");
+        return;
+      }
+
+      const readerMain = new FileReader();
+      const readerInterior = new FileReader();
+      const readerExterior = new FileReader();
+
+      readerMain.onload = () => {
+        const mainImg = readerMain.result;
+        let interiorImg = "";
+        let exteriorImg = "";
+
+        if (interiorFile) {
+          readerInterior.onload = () => {
+            interiorImg = readerInterior.result;
+            if (exteriorFile) {
+              readerExterior.onload = () => {
+                exteriorImg = readerExterior.result;
+                addCar(brand, name, price, mainImg, interiorImg, exteriorImg, details);
+              };
+              readerExterior.readAsDataURL(exteriorFile);
+            } else {
+              addCar(brand, name, price, mainImg, interiorImg, "", details);
+            }
+          };
+          readerInterior.readAsDataURL(interiorFile);
+        } else {
+          addCar(brand, name, price, mainImg, "", "", details);
+        }
+      };
+
+      readerMain.readAsDataURL(imageFile);
+    });
+
+    function addCar(brand, name, price, image, interior, exterior, details) {
+      const newCar = { name, price, image, interior, exterior, details };
+
+      if (!cars[brand]) cars[brand] = [];
+      cars[brand].push(newCar);
+
+      alert("Mashina muvaffaqiyatli qo‘shildi!");
+      loadAdminCarList();
+      document.getElementById("add-car-form").reset();
+    }
+  </script>
+</body>
+
+</html>

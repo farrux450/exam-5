@@ -1,0 +1,115 @@
+openapi: 3.0.0
+info:
+  title: Auth API
+  version: 1.0.0
+  description: |
+    Foydalanuvchini royxatdan otkazish, OTP orqali tasdiqlash, login, logout va token yangilash API'lari.
+
+servers:
+  - url: http://localhost:4001
+    description: Local server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+paths:
+  /register:
+    post:
+      summary: Foydalanuvchini royxatdan otkazish
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - email
+                - password
+              properties:
+                username:
+                  type: string
+                  example: Farrux
+                email:
+                  type: string
+                  example: farrux@gmail.com
+                password:
+                  type: string
+                  example: 12345
+      responses:
+        201:
+          description: Foydalanuvchi royxatdan otdi
+
+  /verify:
+    post:
+      summary: OTP kodni tekshirish
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - otp
+              properties:
+                email:
+                  type: string
+                  example: farrux@gmail.com
+                otp:
+                  type: string
+                  example: 123456
+      responses:
+        201:
+          description: Email tasdiqlandi
+
+  /login:
+    post:
+      summary: Tizimga kirish
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  example: farrux@gmail.com
+                password:
+                  type: string
+                  example: 12345
+      responses:
+        200:
+          description: Login muvaffaqiyatli
+
+  /logout:
+    get:
+      summary: Tizimdan chiqish
+      tags: [Auth]
+      responses:
+        200:
+          description: Foydalanuvchi tizimdan chiqdi
+
+  /refresh_token:
+    post:
+      summary: Tokenni yangilash
+      tags: [Auth]
+      responses:
+        200:
+          description: Token yangilandi
+
+tags:
+  - name: Auth
+    description: Auth bilan bogliq amallar
